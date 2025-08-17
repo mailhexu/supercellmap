@@ -13,7 +13,7 @@ def close_to_int(x, tol=1e-4):
     return np.allclose(x, np.round(x), atol=tol)
 
 
-class SupercellMaker(object):
+class SupercellBuilder:
 
     def __init__(self, sc_matrix, center=False):
         """
@@ -94,13 +94,13 @@ class SupercellMaker(object):
     def R_sc(self):
         return self.sc_vec
 
-    def sc_cell(self, cell):
+    def build_supercell_lattice(self, cell):
         cell = np.array(cell)
         if len(cell.flatten()) == 3:
             cell = np.diag(cell)
         return np.dot(self.sc_matrix, cell)
 
-    def sc_pos(self, positions, return_R=False):
+    def map_positions_to_supercell(self, positions, return_R=False):
         """
         pos -> pos in supercell (reduced.)
         """
@@ -117,7 +117,7 @@ class SupercellMaker(object):
         else:
             return sc_pos
 
-    def sc_trans_invariant(self, q, return_R=False):
+    def replicate_invariant_quantities(self, q, return_R=False):
         """
         translation invariant quantities. Like on-site energy of tight binding,
         chemical symbols, magnetic moments of spin.
@@ -133,7 +133,7 @@ class SupercellMaker(object):
         else:
             return sc_q
 
-    def sc_trans_kvector(self, x, kpt, phase=0.0, real=False):
+    def apply_kpoint_phase(self, x, kpt, phase=0.0, real=False):
         """
         x is a vector of quantities inside the primitive cell. 
         qpoint is the wavevector
@@ -155,7 +155,7 @@ class SupercellMaker(object):
         """
         return np.kron(self.sc_vec, np.ones((n_ind, 1)))
 
-    def sc_index(self, indices, n_ind=None):
+    def map_indices_to_supercell(self, indices, n_ind=None):
         """
         Note that the number of indices could be inequal to the repeat period.
         e.g. for n_orb of orbitals, the indices of atoms iatom for each orbital.
@@ -224,7 +224,7 @@ class SupercellMaker(object):
                 sc_Rjlist.append(tuple(sc_part))
         return sc_jlist, sc_Rjlist
 
-    def sc_ijR(self, terms, n_basis):
+    def map_terms_to_supercell(self, terms, n_basis):
         """
         # TODO very slow when supercell is large, should improve it.
         map Val(i, j, R) which is a funciton of (R+rj-ri) to supercell.
@@ -345,7 +345,7 @@ class SupercellMaker(object):
 
         return sc_RHdict
 
-    def sc_atoms(self, atoms):
+    def build_supercell_atoms(self, atoms):
         """
         This function is compatible with ase.build.make_supercell.
         They should produce the same result.
