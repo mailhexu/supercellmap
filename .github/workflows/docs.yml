@@ -1,0 +1,35 @@
+name: Documentation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'docs/**'
+      - 'supercellmap/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install pdoc3
+          sudo apt-get install -y hugo
+      - name: Generate API reference
+        run: |
+          pdoc3 --html --output-dir docs/content supercellmap/supercell.py
+          mv docs/content/supercell.html docs/content/api.md
+      - name: Build docs
+        run: |
+          cd docs
+          hugo --minify
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs/public
